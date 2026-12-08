@@ -238,8 +238,8 @@ def main():
                         pg.display.update()
 
         bombs = [bomb for bomb in bombs if bomb is not None]
-        beams = [beam for beam in beams if beam is not None]
-        explosions = [explosion for explosion in explosions if explosion.life > 0]
+        beams = [beam for beam in beams if beam is not None]  # 追加機能2 : 要素がNoneでないものだけのリストを作成
+        explosions = [explosion for explosion in explosions if explosion.life > 0]  # 追加機能3 : lifeが0より大きいものだけのリストを作成
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
