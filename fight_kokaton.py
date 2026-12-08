@@ -164,6 +164,34 @@ class Score:
         screen.blit(self.img, self.rct)
 
 
+class Explosion:
+    """
+    爆発を表示するクラス
+    """
+    def __init__(self, bomb: "Bomb"):
+        """
+        爆発画像Surfaceを生成する
+        引数 bomb：Bombインスタンス
+        """
+        self.img0 = pg.image.load("fig/explosion.gif")
+        self.img = pg.transform.flip(self.img0, True, True)
+        self.imgs = [self.img0, self.img]
+        self.rct0 = self.img0.get_rect()
+        self.rct = self.img.get_rect()
+        self.rct.center = bomb.rct.center
+        self.rct0.center = self.rct.center
+        self.life = 25
+    
+    def update(self, screen: pg.Surface):
+        """
+        爆発を画面に表示する
+        引数 screen：画面Surface
+        """
+        self.life -= 1
+        if self.life > 0:
+            screen.blit(self.imgs[self.life%2], self.rct)
+
+
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
@@ -174,6 +202,7 @@ def main():
     beam = None  # ゲーム初期化時にはビームは存在しない
     beams = []  # 追加機能2 : ビームのリストを初期化
     score = Score()  # 追加機能1 : Scoreクラスのインスタンス作成
+    explosions = []  # 追加機能3 : explosionインスタンスのリストを初期化
     clock = pg.time.Clock()
     tmr = 0
     while True:
@@ -205,10 +234,12 @@ def main():
                         bombs[i] = None
                         bird.change_img(6, screen)
                         score.score += 1  # 追加機能1 : スコアを1増やす
+                        explosions.append(Explosion(bomb))  # 追加機能3 : explosionインスタンスをリストに追加
                         pg.display.update()
 
         bombs = [bomb for bomb in bombs if bomb is not None]
         beams = [beam for beam in beams if beam is not None]
+        explosions = [explosion for explosion in explosions if explosion.life > 0]
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
@@ -218,6 +249,8 @@ def main():
                 beams.remove(beam)  # 追加機能2 : ビームが画面外に出たらリストから削除
         for bomb in bombs:
             bomb.update(screen)
+        for explosion in explosions:
+            explosion.update(screen)  # 追加機能3 : 爆発を画面に表示
         score.update(screen)  # 追加機能1 : スコアを画面に表示
         pg.display.update()
         tmr += 1
